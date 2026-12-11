@@ -19,7 +19,7 @@ export async function onRequestPost({ request, env }) {
   const u = new URL(request.url), k = keyOf(u); if (!k) return res('{"error":"key"}', 400);
   const body = await request.text(), pic = !!u.searchParams.get("c");
   if (body.length > (pic ? 150000 : 4000)) return res('{"error":"big"}', 413);
-  if (!pic) { try { JSON.parse(body); } catch { return res('{"error":"json"}', 400); } }
+  if (!pic && body !== "-") { try { JSON.parse(body); } catch { return res('{"error":"json"}', 400); } }
   const run = () => body === "-" ? env.DB.prepare("DELETE FROM w WHERE k = ?").bind(k).run()
     : env.DB.prepare("INSERT INTO w (k, v, t) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, t = excluded.t").bind(k, body, Date.now()).run();
   try { await run(); }
